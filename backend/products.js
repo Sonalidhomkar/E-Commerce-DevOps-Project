@@ -1,54 +1,21 @@
 
-const express = require("express");
-const router = express.Router();
-const db = require("./db");
+const mysql = require("mysql2");
+require("dotenv").config();
 
-// Get all products
-router.get("/", (req, res) => {
-    db.query("SELECT * FROM products", (err, results) => {
-        if (err) {
-            return res.status(500).json({
-                error: "Unable to fetch products"
-            });
-        }
-
-        res.json({
-            status: "Success",
-            products: results
-        });
-    });
+const db = mysql.createConnection({
+    host: process.env.DB_HOST || "localhost",
+    user: process.env.DB_USER || "root",
+    password: process.env.DB_PASSWORD || "",
+    database: process.env.DB_NAME || "ecommerce_db"
 });
 
-// Add a new product
-router.post("/", (req, res) => {
-    const { name, description, price, stock } = req.body;
-
-    if (!name || price == null) {
-        return res.status(400).json({
-            error: "Product name and price are required"
-        });
+db.connect((err) => {
+    if (err) {
+        console.error("Database connection failed:", err.message);
+        return;
     }
 
-    const sql = `
-        INSERT INTO products (name, description, price, stock)
-        VALUES (?, ?, ?, ?)
-    `;
-
-    db.query(sql, [name, description || "", price, stock || 0],
-        (err, result) => {
-            if (err) {
-                return res.status(500).json({
-                    error: "Unable to add product"
-                });
-            }
-
-            res.status(201).json({
-                status: "Success",
-                message: "Product added successfully",
-                productId: result.insertId
-            });
-        }
-    );
+    console.log("MySQL Database Connected Successfully!");
 });
 
-module.exports = router;
+module.exports = db;
